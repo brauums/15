@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> 14 de Febrero </title>
+  <style>
+    :root{
+      --bg1:#ff7aa2;
+      --bg2:#ffb3c7;
+      --card:#ffffffd8;
+      --ink:#2b2b2b;
+      --accent:#ff2e73;
+      --accent2:#7c3aed;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --shadow: 0 18px 60px rgba(0,0,0,.18);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, #ffffff55, transparent 60%),
+        radial-gradient(900px 600px at 90% 20%, #ffffff55, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    /* 26 flores */
+    .flowers{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .flower{
+      position:absolute;
+      font-size: clamp(18px, 2.5vw, 30px);
+      opacity:.35;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.10));
+      animation: floaty 6s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) rotate(0deg); }
+      50%{ transform: translateY(-14px) rotate(8deg); }
+    }
+
+    /* corazoncitos */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:.18;
+      background-image:
+        radial-gradient(circle at 12% 20%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 68% 30%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 78%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 70%, #fff 0 2px, transparent 3px);
+      background-size: 220px 220px;
+      mix-blend-mode: overlay;
+    }
+
+    .wrap{
+      position:relative;
+      z-index:2;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding: 18px;
+    }
+
+    .card{
+      width:min(640px, 92vw);
+      background:var(--card);
+      border:1px solid #ffffffaa;
+      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .shine{
+      position:absolute;
+      inset:-30%;
+      background: radial-gradient(circle at 20% 20%, #fff8, transparent 45%),
+                  radial-gradient(circle at 80% 30%, #fff6, transparent 45%);
+      transform: rotate(12deg);
+      pointer-events:none;
+    }
+
+    h1,h2{
+      margin:0 0 10px 0;
+      letter-spacing:.2px;
+    }
+    h1{
+      font-size: clamp(22px, 3.6vw, 32px);
+    }
+    h2{
+      font-size: clamp(18px, 3vw, 24px);
+      opacity:.92;
+    }
+
+    .sub{
+      margin: 0 0 14px 0;
+      opacity:.85;
+      line-height:1.4;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      margin-top: 14px;
+    }
+
+    input{
+      width:min(420px, 92%);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border:1px solid #0000001a;
+      outline:none;
+      font-size: 16px;
+      background:#fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    }
+    input:focus{
+      border-color: #ff2e73aa;
+      box-shadow: 0 10px 35px rgba(255,46,115,.22);
+    }
+
+    button{
+      border:none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      user-select:none;
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    }
+    button:active{ transform: scale(.98); }
+
+    .btn-primary{
+      background: linear-gradient(135deg, var(--accent), #ff6b9a);
+      color:white;
+    }
+    .btn-ghost{
+      background:#ffffffc8;
+      border:1px solid #00000014;
+      box-shadow: 0 10px 24px rgba(0,0,0,.10);
+    }
+    .btn-yes{
+      background: linear-gradient(135deg, var(--good), #22c55e);
+      color:white;
+    }
+    .btn-no{
+      background: linear-gradient(135deg, var(--bad), #ff4d4d);
+      color:white;
+      position:relative; /* luego lo pasamos a absolute en el paso 3 */
+    }
+
+    .msg{
+      margin-top: 10px;
+      min-height: 22px;
+      font-weight:600;
+    }
+    .msg.bad{ color: var(--bad); }
+    .msg.good{ color: var(--good); }
+
+    .step{ display:none; }
+    .step.active{ display:block; animation: pop .22s ease-out; }
+    @keyframes pop{
+      from{ transform: translateY(8px); opacity:0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+
+    /* Paso 3: botones */
+    .ask-area{
+      position:relative;
+      height: 140px;
+      margin-top: 8px;
+      border-radius: 18px;
+      background: #ffffffa8;
+      border: 1px dashed #0000001f;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .ask-area .btn-yes{
+      position:absolute;
+      left: 28%;
+      top: 52%;
+      transform: translate(-50%,-50%);
+    }
+    .ask-area .btn-no{
+      position:absolute;
+      left: 70%;
+      top: 52%;
+      transform: translate(-50%,-50%);
+    }
+
+    /* Invitación */
+    .invite{
+      text-align:left;
+      line-height:1.5;
+    }
+    .invite .title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content:flex-start;
+      margin-bottom: 6px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ffffffc8;
+      border:1px solid #00000014;
+      font-weight:700;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 14px;
+    }
+    .line{
+      padding: 12px 14px;
+      border-radius: 16px;
+      background:#fff;
+      border:1px solid #00000010;
+      box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    }
+    .line b{ color: #111; }
+
+    .images{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    .images img{
+      width:100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid #00000012;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      background: #ffffff;
+    }
+
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: 1fr; }
+      .images{ grid-template-columns: repeat(2, 1fr); }
+      .ask-area{ height: 170px; }
+      .ask-area .btn-yes{ left: 30%; top: 55%; }
+      .ask-area .btn-no{ left: 72%; top: 55%; }
+    }
+
+    /* mini footer */
+    .tiny{
+      margin-top: 10px;
+      opacity:.75;
+      font-size: 13px;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="flowers" id="flowers"></div>
+  <div class="hearts"></div>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="shine"></div>
+
+      <!-- Paso 1 -->
+      <div class="step active" id="step1">
+        <h1>💌</h1>
+        <p class="sub"> </p>
+        <!-- SIN PREGUNTA, solo cuadro -->
+        <div class="row">
+          <input id="pass1" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Contraseña" />
+          <button class="btn-primary" id="btn1">Entrar</button>
+        </div>
+        <div class="msg bad" id="msg1"></div>
+        <div class="tiny">🔒</div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="step" id="step2">
+        <h2>Pregunta 2 💭</h2>
+        <p class="sub">¿Cuál es la suma de nuestro aniversario?</p>
+        <div class="row">
+          <input id="pass2" inputmode="numeric" autocomplete="off" placeholder="Respuesta" />
+          <button class="btn-primary" id="btn2">Continuar</button>
+        </div>
+        <div class="msg bad" id="msg2"></div>
+        <div class="tiny">Pista: es un número ❤️</div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="step" id="step3">
+        <h2>Última pregunta ❤️</h2>
+        <p class="sub">¿Quieres ser mi San Valentín?</p>
+
+        <div class="ask-area" id="arena">
+          <button class="btn-yes" id="btnYes">Sí </button>
+          <button class="btn-no" id="btnNo">No </button>
+        </div>
+
+        <div class="tiny">*Intenta decir que no *</div>
+      </div>
+
+      <!-- Invitación -->
+      <div class="step" id="invite">
+        <div class="invite">
+          <div class="title">
+            <h1 style="margin:0;">Invitación ❤️ </h1>
+          </div>
+
+          <p class="sub" style="margin-top:6px;">
+            Señorita, queda usted cordialmente invitada a un plan bonito conmigo ❤️
+          </p>
+
+          <div class="grid">
+            <div class="line"><b>DATE:</b> FECHA 14 DE FEBRERO</div>
+            <div class="line"><b>HORA:</b> 3pm (ESTAR LISTA YA PARA IRNOS A ESA HORA)</div>
+            <div class="line"><b>LUGAR:</b> ??</div>
+            <div class="line"><b>MOOD:</b> 🍔🥩🥗🍺🍹🍸🥂🍷</div>
+            <div class="line"><b>DURACIÓN:</b> 2 HORAS</div>
+            <div class="line"><b>DESPUÉS:</b> OTRA ACTIVIDAD CON MOOD: 😂🎫🎬</div>
+            <div class="line" style="grid-column: 1 / -1;"><b>NOTA:</b> LLEVAR SUETER Y CHAMARRA</div>
+          </div>
+
+          <!-- 4 IMÁGENES (solo cambia los src) -->
+          <div class="images">
+            <img src="img1.jpg" alt="Imagen 1" />
+            <img src="img2.jpg" alt="Imagen 2" />
+            <img src="img3.jpg" alt="Imagen 3" />
+            <img src="img4.jpg" alt="Imagen 4" />
+          </div>
+
+          <p class="tiny" style="margin-top:14px;">
+            Pd: Te amo GOMITA ❤️
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // ====== Fondo con 26 flores ======
+    const FLOWER_COUNT = 26;
+    const flowers = document.getElementById('flowers');
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    function placeFlowers(){
+      flowers.innerHTML = '';
+      for(let i=0;i<FLOWER_COUNT;i++){
+        const s = document.createElement('span');
+        s.className = 'flower';
+        // Puedes cambiar emojis si quieres:
+        const icons = ['🌸','🌺','🌷','💐'];
+        s.textContent = icons[Math.floor(Math.random()*icons.length)];
+
+        const x = rand(2, 98);
+        const y = rand(2, 98);
+        const d = rand(0, 4); // desface de animación
+        const dur = rand(4.5, 7.5);
+
+        s.style.left = x + 'vw';
+        s.style.top = y + 'vh';
+        s.style.animationDelay = (-d) + 's';
+        s.style.animationDuration = dur + 's';
+        s.style.transform = `translate(-50%,-50%) rotate(${rand(-12,12)}deg)`;
+
+        flowers.appendChild(s);
+      }
+    }
+
+    placeFlowers();
+    window.addEventListener('resize', placeFlowers);
+
+    // ====== Navegación por pasos ======
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const invite = document.getElementById('invite');
+
+    function showStep(stepEl){
+      [step1, step2, step3, invite].forEach(s => s.classList.remove('active'));
+      stepEl.classList.add('active');
+    }
+
+    // ====== Paso 1: contraseña = 26 (sin pregunta) ======
+    const pass1 = document.getElementById('pass1');
+    const msg1  = document.getElementById('msg1');
+    document.getElementById('btn1').addEventListener('click', () => {
+      const v = (pass1.value || '').trim();
+      if(v === '26'){
+        msg1.textContent = '';
+        pass1.value = '';
+        showStep(step2);
+        document.getElementById('pass2').focus();
+      } else {
+        msg1.textContent = '❌ Incorrecto. Intenta otra vez.';
+      }
+    });
+    pass1.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') document.getElementById('btn1').click();
+    });
+
+    // ====== Paso 2: suma aniversario = 32 ======
+    const pass2 = document.getElementById('pass2');
+    const msg2  = document.getElementById('msg2');
+    document.getElementById('btn2').addEventListener('click', () => {
+      const v = (pass2.value || '').trim();
+      if(v === '32'){
+        msg2.textContent = '';
+        pass2.value = '';
+        showStep(step3);
+      } else {
+        msg2.textContent = '❌ Incorrecto. Piénsalo bien ';
+      }
+    });
+    pass2.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') document.getElementById('btn2').click();
+    });
+
+    // ====== Paso 3: botón NO se escapa ======
+    const arena = document.getElementById('arena');
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYes');
+
+    function moveNo(){
+      const rect = arena.getBoundingClientRect();
+      const bw = btnNo.offsetWidth;
+      const bh = btnNo.offsetHeight;
+
+      // margen para que no se salga
+      const pad = 12;
+      const x = rand(pad, rect.width - bw - pad);
+      const y = rand(pad, rect.height - bh - pad);
+
+      btnNo.style.left = x + 'px';
+      btnNo.style.top  = y + 'px';
+      btnNo.style.transform = 'translate(0,0)';
+    }
+
+    // que se mueva con hover o click
+    btnNo.addEventListener('mouseenter', moveNo);
+    btnNo.addEventListener('click', (e) => { e.preventDefault(); moveNo(); });
+
+    // ====== Sí -> invitación ======
+    btnYes.addEventListener('click', () => {
+      showStep(invite);
+    });
+  </script>
+</body>
+</html>
